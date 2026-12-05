@@ -1,0 +1,38 @@
+@'
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Variables d'environnement et secrets
+.env
+.env.*
+!.env.example
+secrets/
+*.key
+*_private_key.pem
+
+# Logs et données générées
+*.log
+logs/
+mosquitto/data/
+mosquitto/log/
+influxdb/data/
+grafana/data/
+
+# IDE
+.vscode/
+.idea/
+
+# Windows / macOS
+Thumbs.db
+desktop.ini
+.DS_Store
+'@ | Set-Content -Encoding utf8 .gitignore
