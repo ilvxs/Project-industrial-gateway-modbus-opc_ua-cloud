@@ -19,6 +19,9 @@ secrets/
 *.key
 *_private_key.pem
 
+# Mosquitto credentials
+mosquitto/config/passwordfile
+
 # Logs et données générées
 *.log
 logs/
