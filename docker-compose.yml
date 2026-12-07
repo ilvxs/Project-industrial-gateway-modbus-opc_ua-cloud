@@ -11,6 +11,16 @@ services:
     networks:
       - iot-net
 
+  modbus-simulator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "5020:5020"
+    networks:
+      - iot-net
+
   nodered:
     image: nodered/node-red:latest
     restart: unless-stopped
