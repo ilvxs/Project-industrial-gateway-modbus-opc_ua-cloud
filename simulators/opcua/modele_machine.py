@@ -174,3 +174,5 @@ class DonneesMachine:
     vibration_max_autorisee: float = (
         config.VIBRATION_MAX_AUTORISEE_MM_S
     )
+
+    consigne_pression: float = config.PRESSION_CIBLE_BAR
