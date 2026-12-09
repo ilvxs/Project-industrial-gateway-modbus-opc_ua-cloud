@@ -14,10 +14,20 @@ services:
   modbus-simulator:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: simulators/modbus/Dockerfile
     restart: unless-stopped
     ports:
       - "5020:5020"
+    networks:
+      - iot-net
+
+  opcua-simulator:
+    build:
+      context: .
+      dockerfile: simulators/opcua/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "4840:4840"
     networks:
       - iot-net
 
