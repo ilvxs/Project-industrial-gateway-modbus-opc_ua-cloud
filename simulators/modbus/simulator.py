@@ -12,6 +12,8 @@ from simulators.modbus.registers import (
     REJECTION_REASONS,
     ALARM_LEVELS,
 )
+
+
 class IndustrialSimulator:
     def __init__(self):
         # Initialisation des variables à partir de registers.py
@@ -28,15 +30,19 @@ class IndustrialSimulator:
         # Autorisation initiale de fonctionnement
         self.set_value("autorisation_marche", 1)
         self.set_value("mode_fonctionnement", 0)
+
     def set_value(self, name, value):
         self.registers[name] = value
+
     def get_value(self, name):
         return self.registers[name]
+
     def update_identification(self):
         self.set_value(
             "horodatage",
             int(time.time() * 1000)
         )
+
     def update_sensors(self):
         temperature = random.uniform(60, 75)
         vibration = random.uniform(1.0, 3.5)
@@ -60,10 +66,14 @@ class IndustrialSimulator:
             "pression",
             round(random.uniform(3.0, 6.0), 2)
         )
+
     def update_production(self, elapsed_time):
-        speed = self.get_value("vitesse_moteur")
-        # Cadence réelle en pièces par heure
-        cadence = speed
+        consigne_cadence = self.get_value("consigne_cadence")
+
+        cadence = random.uniform(
+            consigne_cadence * 0.95,
+            consigne_cadence * 1.05
+        )
         self.set_value("cadence_reelle", round(cadence, 2))
         # Temps de cycle réel en secondes
         cycle_time = 3600 / cadence if cadence > 0 else 0
@@ -111,6 +121,7 @@ class IndustrialSimulator:
                     "motif_rejet",
                     REJECTION_REASONS[reason]
                 )
+
     def update_maintenance(self, elapsed_time):
         if self.get_value("etat_machine") == MACHINE_RUN:
             hours = elapsed_time / 3600
@@ -132,6 +143,36 @@ class IndustrialSimulator:
             )
             if remaining <= 0:
                 self.set_value("maintenance_requise", 1)
+
+    def update_temps_production(self, elapsed_time, machine_running):
+
+        # Temps de production planifie en secondes
+        elapsed_time = max(0.0, float(elapsed_time))
+
+        temps_planifie = (
+            float(self.get_value("temps_production_planifie") or 0.0)
+            + elapsed_time
+        )
+
+        temps_fonctionnement = float(
+            self.get_value("temps_fonctionnement") or 0.0
+        )
+
+        # Ajouter le temps de fonctionnement uniquement
+        # lorsque la machine est en marche
+        if machine_running:
+            temps_fonctionnement += elapsed_time
+
+        # Enregistrer uniquement les donnees brutes
+        self.set_value(
+            "temps_production_planifie",
+            round(temps_planifie, 3)
+        )
+
+        self.set_value(
+            "temps_fonctionnement",
+            round(temps_fonctionnement, 3)
+        )
 
     def update_alarms(self):
         temperature = self.get_value("temperature_moteur")
@@ -156,6 +197,7 @@ class IndustrialSimulator:
             )
         else:
             self.clear_alarm()
+
     def set_alarm(self, code, level, message):
         if self.get_value("code_alarme") != code:
             self.set_value(
@@ -169,6 +211,7 @@ class IndustrialSimulator:
         self.set_value("alarme_active", 1)
         self.set_value("niveau_alarme", ALARM_LEVELS[level])
         self.set_value("message_alarme", message.ljust(64)[:64])
+
     def clear_alarm(self):
         self.set_value("alarme_active", 0)
         self.set_value("code_alarme", 0)
@@ -180,6 +223,7 @@ class IndustrialSimulator:
             "message_alarme",
             "AUCUNE ALARME".ljust(64)
         )
+
     def update_safety(self):
         emergency_stop = self.get_value("arret_urgence_actif")
         door_closed = self.get_value("porte_securite_fermee")
@@ -192,29 +236,44 @@ class IndustrialSimulator:
             return False
         self.set_value("autorisation_marche", 1)
         return True
+
     def stop_machine(self, reason):
         self.set_value("etat_machine", MACHINE_STOP)
         self.set_value("vitesse_moteur", 0.0)
         self.set_value("cadence_reelle", 0.0)
         self.set_value("motif_arret", STOP_REASONS[reason])
         self.set_value("autorisation_marche", 0)
+
     def update(self, elapsed_time=None):
         if elapsed_time is None:
             elapsed_time = self.interval
+
         self.cycle += 1
         self.update_identification()
-        # Vérification des conditions de sécurité
+
+        # Verification des conditions de securite
         if not self.update_safety():
+            self.update_temps_production(
+                elapsed_time,
+                machine_running=False
+            )
             return
-        # Démarrage automatique si aucune condition ne bloque
+
+        # Demarrage automatique
         self.set_value("etat_machine", MACHINE_RUN)
         self.set_value("motif_arret", STOP_REASONS["AUCUN"])
+
         # Simulation des capteurs et de la production
         self.update_sensors()
         self.update_production(elapsed_time)
-        # Mise à jour des alarmes et de la maintenance
+
+        # Mise a jour des alarmes et de la maintenance
         self.update_alarms()
         self.update_maintenance(elapsed_time)
+
+        # Mise a jour des donnees brutes de production
+        self.update_temps_production(elapsed_time, machine_running=True)
+
     def run(self, interval=2):
         self.interval = interval
         print("Demarrage du simulateur industriel MACHINE_01")

@@ -78,6 +78,8 @@ CATEGORY_RANGES = {
     "consignes": (800, 899),
     "indicateurs": (900, 999),
 }
+
+
 def add_register(name, category, datatype, initial_value):
     start, end = CATEGORY_RANGES[category]
     if datatype == "STRING":
@@ -108,6 +110,8 @@ def add_register(name, category, datatype, initial_value):
     REGISTER_COUNTS[name] = count
     INITIAL_VALUES[address] = initial_value
     REGISTER_ORDER.append(name)
+
+
 # 4. IDENTIFICATION : 0-99
 add_register("site_id", "identification", "STRING", "SITE_01")
 add_register("atelier_id", "identification", "STRING", "ATELIER_01")
@@ -138,7 +142,7 @@ add_register("compteur_pieces_conformes", "production", "UINT32", 0)
 add_register("compteur_pieces_rejetees", "production", "UINT32", 0)
 add_register("temps_cycle_reel", "production", "FLOAT32", 0.0)
 add_register("cadence_reelle", "production", "FLOAT32", 0.0)
-add_register("objectif_production", "production", "UINT32", 0)
+add_register("objectif_production", "production", "UINT32", 2000)
 add_register("identifiant_lot", "production", "STRING", "LOT_001")
 
 # 8. QUALITE : 400-499
@@ -173,13 +177,9 @@ add_register("temps_cycle_ideal", "consignes", "FLOAT32", 30.0)
 add_register("temperature_max_autorisee", "consignes", "FLOAT32", 80.0)
 add_register("vibration_max_autorisee", "consignes", "FLOAT32", 5.0)
 
-# 13. INDICATEURS TRS : 900-999
+# 13. DONNEES BRUTES NECESSAIRES AU CALCUL DU TRS DANS NODE-RED
 add_register("temps_production_planifie", "indicateurs", "FLOAT32", 0.0)
 add_register("temps_fonctionnement", "indicateurs", "FLOAT32", 0.0)
-add_register("disponibilite", "indicateurs", "FLOAT32", 0.0)
-add_register("performance", "indicateurs", "FLOAT32", 0.0)
-add_register("qualite_trs", "indicateurs", "FLOAT32", 0.0)
-add_register("trs", "indicateurs", "FLOAT32", 0.0)
 
 # 14. COMPATIBILITE TEMPORAIRE AVEC L'ANCIEN SIMULATEUR
 REGISTER_MAP["ETAT_MACHINE"] = REGISTER_MAP["etat_machine"]
