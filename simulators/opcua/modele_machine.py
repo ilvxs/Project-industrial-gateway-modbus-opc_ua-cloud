@@ -176,3 +176,7 @@ class DonneesMachine:
     )
 
     consigne_pression: float = config.PRESSION_CIBLE_BAR
+
+    # 10. DONNEES BRUTES POUR LE TRS
+    temps_production_planifie: float = 0.0
+    temps_fonctionnement: float = 0.0

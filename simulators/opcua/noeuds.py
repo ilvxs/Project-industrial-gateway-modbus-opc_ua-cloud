@@ -88,6 +88,12 @@ CHAMPS_PAR_GROUPE = {
         "vibration_max_autorisee": ua.VariantType.Double,
         "consigne_pression": ua.VariantType.Double,
     },
+
+    # 10. DONNEES BRUTES POUR LE TRS
+    "indicateurs_trs": {
+        "temps_production_planifie": ua.VariantType.Double,
+        "temps_fonctionnement": ua.VariantType.Double,
+    },
 }
 
 

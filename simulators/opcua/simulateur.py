@@ -159,8 +159,10 @@ class SimulateurMachine:
 
         self.donnees.horodatage = datetime.now(timezone.utc)
 
-        # Verification des conditions de securite
+        # Mise à jour des données brutes nécessaires au TRS
+        self._mettre_a_jour_temps_production(delta)
 
+        # Verification des conditions de securite
         if self.donnees.arret_urgence_actif:
 
             self._mettre_en_arret_securite(
@@ -248,9 +250,6 @@ class SimulateurMachine:
             return
 
         # Fonctionnement normal
-
-        self._temps_marche_total += delta
-
         self._mettre_a_jour_capteurs_marche(delta)
 
         self._mettre_a_jour_production(delta)
@@ -289,6 +288,41 @@ class SimulateurMachine:
         elif self._temps_marche_total >= self._prochaine_pause:
 
             self._declencher_pause()
+
+    def _mettre_a_jour_temps_production(self, delta: float) -> None:
+        """Met à jour uniquement les temps bruts nécessaires au calcul du TRS."""
+
+        if delta <= 0:
+            return
+
+        # Vérifier si la machine était réellement en fonctionnement
+        en_marche = (
+            self.donnees.etat_machine == EtatMachine.MARCHE
+            and self.donnees.autorisation_marche
+            and not self.donnees.arret_urgence_actif
+            and self.donnees.porte_securite_fermee
+            and self.donnees.circuit_securite_ok
+            and not self.donnees.maintenance_en_cours
+        )
+
+        # Exclure les pauses planifiées et la maintenance
+        pause_planifiee = self._type_attente == "PAUSE"
+
+        maintenance_planifiee = (
+            self._type_attente == "MAINTENANCE"
+            or self.donnees.maintenance_en_cours
+        )
+
+        # Temps de production planifié
+        if not pause_planifiee and not maintenance_planifiee:
+            self.donnees.temps_production_planifie += delta
+
+        # Temps de fonctionnement réel
+        if en_marche:
+            self.donnees.temps_fonctionnement += delta
+
+            # Conservé pour gérer les intervalles de pause et de panne
+            self._temps_marche_total += delta
 
     # GESTION DES ETATS
     def _mettre_en_marche(self):
