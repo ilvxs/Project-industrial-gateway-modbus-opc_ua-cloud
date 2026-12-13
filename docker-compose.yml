@@ -3,7 +3,7 @@ services:
     image: eclipse-mosquitto:2
     restart: unless-stopped
     ports:
-      - "${MQTT_PORT:-1883}:1883"
+      - "${MOSQUITTO_HOST_PORT:-1883}:1883"
     volumes:
       - ./mosquitto/config:/mosquitto/config
       - mosquitto_data:/mosquitto/data
@@ -41,14 +41,18 @@ services:
       NODE_RED_ADMIN_USER: "${NODE_RED_ADMIN_USER:-admin}"
       NODE_RED_ADMIN_PASSWORD_HASH: "${NODE_RED_ADMIN_PASSWORD_HASH:?Define NODE_RED_ADMIN_PASSWORD_HASH in .env}"
       NODE_RED_CREDENTIAL_SECRET: "${NODE_RED_CREDENTIAL_SECRET:?Define NODE_RED_CREDENTIAL_SECRET in .env}"
+      MODBUS_HOST: "${MODBUS_HOST:-modbus-simulator}"
+      MODBUS_PORT: "${MODBUS_PORT:-5020}"
+      MODBUS_UNIT_ID: "${MODBUS_UNIT_ID:-1}"
+      OPCUA_ENDPOINT: "${OPCUA_ENDPOINT:-opc.tcp://opcua-simulator:4840/ensah/opcua/}"
+      MQTT_HOST: "${MQTT_HOST:-mosquitto}"
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      INFLUXDB_URL: "${INFLUXDB_URL:-http://influxdb:8086}"
     volumes:
       - nodered_data:/data
       - ./nodered/settings.js:/data/settings.js:ro
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    depends_on:
-      - mosquitto
-      - influxdb
     networks:
       - iot-net
 
@@ -83,8 +87,6 @@ services:
       TZ: "${TZ:-Africa/Casablanca}"
     volumes:
       - grafana_data:/var/lib/grafana
-    depends_on:
-      - influxdb
     networks:
       - iot-net
 
